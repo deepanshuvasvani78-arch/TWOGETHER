@@ -1,0 +1,12 @@
+node_modules/
+dist/
+mobile-dist/
+server/node_modules/
+server/data/
+android/app/build/
+android/.gradle/
+android/local.properties
+.stfolder/
+*.log
+.DS_Store
+Thumbs.db

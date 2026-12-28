@@ -1,0 +1,18 @@
+{
+  "name": "Twogether — Our Little World",
+  "short_name": "Twogether",
+  "description": "Private space for two — chat, memories, games, music, and video calls.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0e0b14",
+  "theme_color": "#f49ac2",
+  "icons": [
+    {
+      "src": "/assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

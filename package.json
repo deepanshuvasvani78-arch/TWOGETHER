@@ -1,0 +1,65 @@
+{
+  "name": "twogether",
+  "version": "8.0.0",
+  "productName": "Twogether",
+  "description": "Twogether — Private Couple Space",
+  "main": "main.js",
+  "author": "Twogether",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "predist": "node scripts/prebuild.js",
+    "dist": "electron-builder --win nsis",
+    "postdist": "node scripts/publish-update.js",
+    "patch": "node scripts/publish-patch.js"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.twogether.desktop",
+    "productName": "Twogether",
+    "compression": "store",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "build-info.json",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Twogether",
+      "uninstallDisplayName": "Twogether",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Twogether Setup.exe"
+    }
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@mediapipe/tasks-vision": "^1.5.0"
+  }
+}

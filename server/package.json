@@ -1,0 +1,15 @@
+{
+  "name": "twogether-cloud-relay",
+  "version": "1.0.0",
+  "description": "Independent encrypted sync and WebRTC signaling relay for Twogether (Windows, Android, iOS PWA)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

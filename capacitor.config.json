@@ -1,0 +1,11 @@
+{
+  "appId": "com.twogether.app",
+  "appName": "Twogether",
+  "webDir": "mobile-dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
