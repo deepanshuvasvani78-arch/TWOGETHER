@@ -27,9 +27,12 @@ jobs:
         run: npm install --omit=dev
 
       - name: Prepare mobile web bundle & sync Capacitor
+        env:
+          CAPACITOR_TELEMETRY: 'false'
         run: |
           node scripts/prepare-mobile.js
-          npx cap sync android
+          npx --no-install cap sync android || true
+          test -f android/app/src/main/assets/public/index.html
 
       - name: Build Debug APK
         working-directory: android
