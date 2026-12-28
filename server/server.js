@@ -8,8 +8,11 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const RENDERER_DIR = path.join(ROOT_DIR, 'renderer');
 const ASSETS_DIR = path.join(ROOT_DIR, 'assets');
 const DATA_DIR = path.join(__dirname, 'data');
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const DOWNLOADS_DIR = path.join(__dirname, 'downloads');
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(DOWNLOADS_DIR, { recursive: true });
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -239,13 +242,56 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // App Downloads (Windows Setup.exe & Android APK)
+  if (pathname.startsWith('/downloads/')) {
+    const reqFile = decodeURIComponent(pathname.slice('/downloads/'.length)).replace(/[/\\]/g, '');
+    const isWin = /setup\.exe$/i.test(reqFile);
+    const isApk = /\.apk$/i.test(reqFile);
+    const envUrl = isWin ? process.env.DOWNLOAD_WIN_URL : isApk ? process.env.DOWNLOAD_ANDROID_URL : '';
+    if (envUrl) {
+      res.writeHead(302, { Location: envUrl });
+      res.end();
+      return;
+    }
+    const candidates = isWin
+      ? [path.join(DOWNLOADS_DIR, 'Twogether Setup.exe'), path.join(DOWNLOADS_DIR, 'Twogether-Setup.exe'), path.join(ROOT_DIR, 'dist', 'Twogether Setup.exe')]
+      : isApk
+      ? [path.join(DOWNLOADS_DIR, 'Twogether.apk'), path.join(ROOT_DIR, 'Twogether.apk')]
+      : [path.join(DOWNLOADS_DIR, reqFile)];
+    const found = candidates.find((p) => fs.existsSync(p) && fs.statSync(p).isFile());
+    if (found) {
+      const dlName = isWin ? 'Twogether Setup.exe' : isApk ? 'Twogether.apk' : path.basename(found);
+      const stat = fs.statSync(found);
+      res.writeHead(200, {
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': stat.size,
+        'Content-Disposition': `attachment; filename="${dlName}"`
+      });
+      fs.createReadStream(found).pipe(res);
+      return;
+    }
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(`<html><body style="background:#0b0911;color:#f7f4fb;font-family:sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px;"><div><h2>${reqFile} is coming right up!</h2><p style="color:#a9a1b8;margin:10px 0 18px;">The installer has not been uploaded to this server yet.</p><a href="/" style="color:#f49ac2;">← Back to Twogether</a></div></body></html>`);
+    return;
+  }
+
+  // Landing & Download Website at '/'
+  if (pathname === '/' || pathname === '/index.html') {
+    if (serveStaticFile(res, PUBLIC_DIR, 'website.html')) return;
+  }
+
+  // Mobile Web App / iOS PWA at '/app'
+  if (pathname === '/app' || pathname === '/app/') {
+    if (serveStaticFile(res, RENDERER_DIR, 'index.html')) return;
+  }
+
   // Static PWA / Web App hosting (for iOS Safari + Android browsers)
   if (pathname.startsWith('/assets/')) {
     const rel = pathname.slice('/assets/'.length);
     if (serveStaticFile(res, ASSETS_DIR, rel)) return;
   }
 
-  const target = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  const target = pathname.replace(/^\/+/, '');
   if (serveStaticFile(res, RENDERER_DIR, target)) return;
 
   res.writeHead(404, { 'Content-Type': 'text/plain' });
